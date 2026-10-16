@@ -60,7 +60,7 @@ src/
 │   ├── HomeView.vue             # Página principal (Hero + About + Path + CTA)
 │   ├── CertificacionesView.vue  # Certificaciones (comparativa + detalles expandibles + FAQ)
 │   ├── SolicitudView.vue        # Formulario de solicitud de certificación (multi-step)
-│   ├── DirectorioView.vue       # Directorio de profesionales certificados
+│   ├── DirectorioView.vue       # Cobertura Regional: países miembros + Liderazgo Regional (coordinador y delegados)
 │   ├── BlogView.vue             # Blog institucional (paginado)
 │   ├── ContactoView.vue         # Formulario de contacto (Formspree)
 │   ├── EticaView.vue            # Ética y Calidad Profesional
@@ -180,6 +180,17 @@ Cada nivel de certificación desarrolla tres ejes:
 ### SEO por ruta y analítica (router/index.js)
 - Cada ruta tiene `meta.title` y `meta.description`. El `router.afterEach` en `src/router/index.js` actualiza `document.title`, `meta[name="description"]`, `og:*`, `twitter:*` y el `<link rel="canonical">` en cada navegación — no hay SSR, así que esto es lo único que mantiene esos tags correctos por página (en `index.html` solo quedan los valores por defecto de la home). Al agregar una ruta nueva, siempre completar `meta.description` y agregarla a `public/sitemap.xml`.
 - **Google Analytics 4** (`src/composables/analytics.js`) solo se carga si existe `VITE_GA4_MEASUREMENT_ID` **y** el usuario aceptó el banner de cookies (`src/composables/consent.js`, estado en `localStorage`, componente `src/components/CookieConsent.vue` montado desde `App.vue`). No llamar a `window.gtag` directamente desde una vista — usar `trackEvent()`/`trackPageview()` del composable, que ya verifican que GA esté cargado.
+
+### Países miembros y delegados (DirectorioView.vue / HomeView.vue)
+- La red tiene **12 países**: Costa Rica, Nicaragua, Panamá, México, Rep. Dominicana, Ecuador, Paraguay, Chile, Uruguay, Bolivia, Argentina y El Salvador (agregado en octubre de 2026).
+- `/directorio` muestra solo países y delegados — el listado de profesionales certificados vive en `CertificacionesView.vue`, no acá.
+- Los delegados son `delegado-card` hardcodeadas en `DirectorioView.vue` (no hay archivo de datos). Un país puede tener más de un delegado (El Salvador tiene dos: Eduardo Loyola Arguello y Adriana Hill de Loyola, del Centro Terapéutico y de Adicciones de El Salvador). Usar `directorio.delegadoRegional` o `directorio.delegadaRegional` según corresponda.
+- Fotos de delegados en `images/Delegados/`, importadas en el `<script setup>` (`import imgX from '/images/Delegados/archivo.jpg'`), nunca como string literal.
+- Banderas desde `https://flagcdn.com/w40/<iso>.png` (lista de países) y `w20` (badge del delegado).
+- **Checklist para agregar un país** (el número no se calcula, está escrito a mano en varios lugares):
+  1. `DirectorioView.vue`: `stat-number`, nuevo `country-row` y su(s) `delegado-card` + import de la foto.
+  2. `HomeView.vue`: `stat-number`, el `data-tooltip` con la lista de países y un nuevo `flag-chip`.
+  3. `es.json` y `pt.json`: `home.<pais>`, `directorio.<pais>Desc`, el número en palabras de `directorio.descripcion` ("doce"/"doze") y el número de `directorio.ochoPaises` (la clave conserva el nombre histórico aunque ya no son ocho).
 
 ### v-html
 - `vue/no-v-html` está deshabilitado puntualmente en `HomeView.vue`, `CertificacionesView.vue` y `ConocimientoView.vue` (ver `eslint.config.js`) porque ahí solo se renderizan SVGs propios y strings de los locales — nunca contenido de usuario o de una API externa. Si se agrega contenido dinámico/externo en esas vistas, sanitizarlo antes de usar `v-html`.
